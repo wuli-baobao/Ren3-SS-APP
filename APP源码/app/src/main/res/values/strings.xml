@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SS+</string>
+    <string name="app_title">SS+ Boss 挑战</string>
+    <string name="admin_title">SS+ 后台管理</string>
+    <string name="edit_title">编辑 SS+</string>
+
+    <string name="menu">菜单</string>
+    <string name="back">返回</string>
+    <string name="add">新增</string>
+    <string name="edit">编辑</string>
+    <string name="delete">删除</string>
+    <string name="deleted">已删除</string>
+    <string name="save">保存</string>
+    <string name="cancel">取消</string>
+    <string name="confirm">确定</string>
+    <string name="close">关闭</string>
+
+    <string name="boss_type">Boss 种类</string>
+    <string name="expected_stars">预计星数</string>
+    <string name="leader">车头</string>
+    <string name="member1">队员1</string>
+    <string name="member2">队员2</string>
+    <string name="member3">队员3</string>
+    <string name="member4">队员4</string>
+    <string name="weight">权重（越大越靠前）</string>
+    <string name="note">备注（选填）</string>
+    <string name="attr1">属性1</string>
+    <string name="attr2">属性2</string>
+
+    <string name="expire_remain_label">剩余时间（填 0 = 无限）</string>
+    <string name="expire_remain_hint">例如：1日 2时 30分 0秒 = 1天2小时30分钟后到期</string>
+    <string name="no_expire_change">不修改剩余时间（保持原到期时间不变）</string>
+    <string name="visible">显示</string>
+    <string name="empty">暂无 SS+ 数据</string>
+    <string name="empty_admin">暂无数据或网络异常</string>
+    <string name="fill_required">请填写必填项</string>
+    <string name="saved">已保存</string>
+
+    <string name="export">导出</string>
+    <string name="export_image">图片（不推荐使用，暂未优化）</string>
+    <string name="theme">主题</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
+    <string name="lang">语言</string>
+    <string name="config">配置</string>
+    <string name="refresh">刷新</string>
+    <string name="config_title">配置文件来源</string>
+    <string name="config_download">下载到本地</string>
+    <string name="config_use_local">使用本地</string>
+    <string name="config_use_cloud">使用云端</string>
+    <string name="config_current">当前模式</string>
+    <string name="config_downloaded">已下载 %1$d 个 Boss / %2$d 个星数</string>
+    <string name="config_switched_local">已切换到本地</string>
+    <string name="config_switched_cloud">已切换到云端</string>
+    <string name="config_no_local">本地无配置，请先下载</string>
+    <string name="server_url">服务器地址</string>
+    <string name="battery_opt">忽略电池优化</string>
+
+    <!-- SS+ 卡片标签 -->
+    <string name="lbl_stars">预计:</string>
+    <string name="lbl_star_unit">星</string>
+    <string name="lbl_leader">车头:</string>
+    <string name="lbl_m1">队员1:</string>
+    <string name="lbl_m2">队员2:</string>
+    <string name="lbl_m3">队员3:</string>
+    <string name="lbl_m4">队员4:</string>
+
+    <!-- 到期时间 -->
+    <string name="expire_infinite">无限</string>
+    <string name="expire_expired">已过期</string>
+    <string name="expire_remain_days">剩余 %1$d天 %2$d时</string>
+    <string name="expire_remain_hms">剩余 %1$02d:%2$02d:%3$02d</string>
+    <string name="expire_remain_hours_only">剩余 %1$d时</string>
+    <string name="expire_remain_full">剩余 %1$d天 %2$d时%3$d分%4$d秒</string>
+    <string name="expire_remain_hms_short">剩余 %1$d时%2$d分%3$d秒</string>
+</resources>

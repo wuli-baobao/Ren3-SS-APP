@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      只保留白 / 黑两个基础色。
+      页面内所有颜色均手写十六进制字面量，不走 MaterialTheme.colorScheme。
+    -->
+    <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+</resources>

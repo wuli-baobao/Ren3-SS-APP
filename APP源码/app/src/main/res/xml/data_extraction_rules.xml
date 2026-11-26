@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ 的备份/迁移规则 -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="ss_config.json" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="ss_config.json" />
+    </device-transfer>
+</data-extraction-rules>

@@ -1,0 +1,23 @@
+# ---- Gradle / Android ----
+.gradle/
+build/
+app/build/
+build-output/
+local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# ---- PHP ----
+*.log
+*.bak
+*.sql
+.env
+
+# ---- 系统 ----
+.DS_Store
+Thumbs.db

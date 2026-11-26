@@ -1,0 +1,10 @@
+# 禁止直接访问 apk/ 目录里的文件
+# APK 只能通过 /apk_dl.php?t=<混淆令牌> 下载，
+# 这样网页上出现的链接不会暴露真实文件名。
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
