@@ -20,27 +20,21 @@ import java.net.URL
  */
 object ApiClient {
 
-    /**
-     * 接口密钥 —— ⚠️ **开源版请改成你自己的**。
-     * 必须与网站端 `db_config.php` 的环境变量 `SS_API_KEY` 完全一致。
-     * 生成方法：`openssl rand -hex 16`  → 详见《使用说明.md》
-     */
+    /** 与网站 db_config.php 的 SS_API_KEY 必须一致 */
     const val API_KEY = "在此填入你自己的接口密钥"
 
-    /**
-     * 站点根地址 —— ⚠️ **开源版请改成你自己的**。
-     * 填域名即可，不要带结尾斜杠，例如 `https://example.com`
-     */
+    /** 新站点根地址 */
     const val DEFAULT_BASE = "https://你的域名"
 
     private const val TIMEOUT = 8000
 
-    /** 站点根地址 */
+    /** 站点根地址（写死，不可更改） */
     fun base(ctx: Context): String = DEFAULT_BASE
 
     /**
      * 配置检查：还留着占位符就直接给出明确提示，
      * 否则用户只会看到「Unable to resolve host」之类看不懂的错。
+     * （开源版把 API_KEY / DEFAULT_BASE 换成占位符后靠这个提示引导用户自行填写）
      */
     private fun checkConfigured() {
         if (DEFAULT_BASE.contains("你的域名") || API_KEY.contains("填入")) {

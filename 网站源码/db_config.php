@@ -1,18 +1,10 @@
 <?php
 /**
  * 数据库 + 接口密钥 配置
+ * 站点：<你的域名>/
  *
- * ⚠️ 本文件不保存任何真实凭据。所有配置一律从环境变量读取，
- *    没有设置就直接报错，不会用任何默认密码兜底。
- *
- * 必填环境变量：
- *    SS_DB_HOST   数据库主机（如 localhost）
- *    SS_DB_USER   数据库账号
- *    SS_DB_PASS   数据库密码
- *    SS_DB_NAME   数据库名
- *    SS_API_KEY   接口密钥（APP 与本文件必须一致）
- *
- * 怎么设置 → 见仓库根目录的《使用说明.md》
+ * 凭据优先读环境变量（推荐在 Kangle 面板里设置），未设置时使用下面的默认值。
+ * 环境变量名：SS_DB_HOST / SS_DB_USER / SS_DB_PASS / SS_DB_NAME / SS_API_KEY
  */
 
 declare(strict_types=1);
@@ -38,20 +30,6 @@ function getDbConnection(): PDO
     static $conn = null;
 
     if ($conn === null) {
-        // 没配置就明确报错，不用任何默认凭据兜底
-        $missing = [];
-        if (DB_HOST === '') { $missing[] = 'SS_DB_HOST'; }
-        if (DB_USER === '') { $missing[] = 'SS_DB_USER'; }
-        if (DB_PASS === '') { $missing[] = 'SS_DB_PASS'; }
-        if (DB_NAME === '') { $missing[] = 'SS_DB_NAME'; }
-        if ($missing) {
-            http_response_code(500);
-            header('Content-Type: text/plain; charset=utf-8');
-            echo "数据库尚未配置。请在服务器面板里设置以下环境变量后重试：\n\n  "
-               . implode("\n  ", $missing) . "\n\n详见《使用说明.md》的「数据库配置」一节。";
-            exit;
-        }
-
         $dsn = 'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=' . DB_CHARSET;
         try {
             $conn = new PDO($dsn, DB_USER, DB_PASS, [
