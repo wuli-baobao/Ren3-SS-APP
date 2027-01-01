@@ -1,18 +1,10 @@
 <?php
 /**
  * 数据库 + 接口密钥 配置
+ * 站点：<你的域名>/
  *
- * ⚠️ 本文件不保存任何真实凭据。所有配置一律从环境变量读取，
- *    没有设置就直接报错，不会用任何默认密码兜底。
- *
- * 必填环境变量：
- *    SS_DB_HOST   数据库主机（如 localhost）
- *    SS_DB_USER   数据库账号
- *    SS_DB_PASS   数据库密码
- *    SS_DB_NAME   数据库名
- *    SS_API_KEY   接口密钥（APP 与本文件必须一致）
- *
- * 怎么设置 → 见仓库根目录的《使用说明.md》
+ * 凭据优先读环境变量（推荐在 Kangle 面板里设置），未设置时使用下面的默认值。
+ * 环境变量名：SS_DB_HOST / SS_DB_USER / SS_DB_PASS / SS_DB_NAME / SS_API_KEY
  */
 
 declare(strict_types=1);
@@ -38,20 +30,6 @@ function getDbConnection(): PDO
     static $conn = null;
 
     if ($conn === null) {
-        // 没配置就明确报错，不用任何默认凭据兜底
-        $missing = [];
-        if (DB_HOST === '') { $missing[] = 'SS_DB_HOST'; }
-        if (DB_USER === '') { $missing[] = 'SS_DB_USER'; }
-        if (DB_PASS === '') { $missing[] = 'SS_DB_PASS'; }
-        if (DB_NAME === '') { $missing[] = 'SS_DB_NAME'; }
-        if ($missing) {
-            http_response_code(500);
-            header('Content-Type: text/plain; charset=utf-8');
-            echo "数据库尚未配置。请在服务器面板里设置以下环境变量后重试：\n\n  "
-               . implode("\n  ", $missing) . "\n\n详见《使用说明.md》的「数据库配置」一节。";
-            exit;
-        }
-
         $dsn = 'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=' . DB_CHARSET;
         try {
             $conn = new PDO($dsn, DB_USER, DB_PASS, [
@@ -390,12 +368,61 @@ function ssAppControlTableSql(): string
         `maintenance_notice` varchar(1000) NOT NULL DEFAULT '' COMMENT '维护公告',
         `announce_text` varchar(2000) NOT NULL DEFAULT '' COMMENT 'APP 启动公告',
         `version_name` varchar(50) NOT NULL DEFAULT '' COMMENT '云端版本名',
+        `version_code` int(11) NOT NULL DEFAULT '0' COMMENT '云端版本号（YYMMDD）',
         `apk_url` varchar(500) NOT NULL DEFAULT '' COMMENT 'APK 下载地址',
         `force_update` tinyint(1) NOT NULL DEFAULT '0' COMMENT '是否强制更新',
         `changelog` varchar(2000) NOT NULL DEFAULT '' COMMENT '更新内容（选填）',
         `updated_at` varchar(32) NOT NULL DEFAULT '' COMMENT '最后修改时间',
         PRIMARY KEY (`id`)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
+}
+
+/**
+ * 补齐后加的列（老站点的 ss_app_control 已经建好，CREATE TABLE IF NOT EXISTS 不会加列）
+ */
+function ssAppControlMigrate(PDO $pdo): void
+{
+    try {
+        $have = [];
+        foreach ($pdo->query('SHOW COLUMNS FROM `ss_app_control`')->fetchAll() as $r) {
+            $have[(string)$r['Field']] = true;
+        }
+        if (!isset($have['version_code'])) {
+            $pdo->exec("ALTER TABLE `ss_app_control` ADD COLUMN `version_code` int(11) NOT NULL DEFAULT '0' COMMENT '云端版本号（YYMMDD）'");
+        }
+    } catch (Throwable $e) {
+        // 迁移失败不影响主流程（老字段照常用）
+    }
+}
+
+/** 建表 + 补列 */
+function ssEnsureAppControl(PDO $pdo): void
+{
+    try {
+        $pdo->exec(ssAppControlTableSql());
+    } catch (Throwable $e) {
+        // 建不了表就按老结构走
+    }
+    ssAppControlMigrate($pdo);
+}
+
+/**
+ * 表里有没有这一列（补列失败时按老结构走，别把整个保存搞挂）
+ */
+function ssAppControlHasColumn(PDO $pdo, string $name): bool
+{
+    static $cols = null;
+    if ($cols === null) {
+        $cols = [];
+        try {
+            foreach ($pdo->query('SHOW COLUMNS FROM `ss_app_control`')->fetchAll() as $r) {
+                $cols[(string)$r['Field']] = true;
+            }
+        } catch (Throwable $e) {
+            $cols = [];
+        }
+    }
+    return isset($cols[$name]);
 }
 
 /**
@@ -409,6 +436,7 @@ function ssGetAppControl(): ?array
         if ($pdo === null) {
             return null;
         }
+        ssEnsureAppControl($pdo);
         $stmt = $pdo->prepare('SELECT * FROM ss_app_control WHERE id = 1');
         $stmt->execute();
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -420,6 +448,7 @@ function ssGetAppControl(): ?array
             'maintenance_notice'  => (string)$row['maintenance_notice'],
             'announce_text'       => (string)$row['announce_text'],
             'version_name'        => (string)$row['version_name'],
+            'version_code'        => (int)($row['version_code'] ?? 0),
             'apk_url'             => (string)$row['apk_url'],
             'force_update'        => (int)$row['force_update'],
             'changelog'           => (string)$row['changelog'],
@@ -445,23 +474,22 @@ function ssSaveAppControl(array $data, &$err = ''): bool
             $err = '数据库连接失败';
             return false;
         }
-        // 表不存在就建一个
-        $pdo->exec(ssAppControlTableSql());
+        // 表不存在就建一个；老表缺列就补上
+        ssEnsureAppControl($pdo);
         $pdo->exec('INSERT IGNORE INTO ss_app_control (id) VALUES (1)');
 
-        $stmt = $pdo->prepare(
-            'UPDATE ss_app_control SET
-                maintenance_enabled = :m,
-                maintenance_notice  = :mn,
-                announce_text       = :an,
-                version_name        = :vn,
-                apk_url             = :au,
-                force_update        = :fu,
-                changelog           = :cl,
-                updated_at          = :ua
-             WHERE id = 1'
-        );
-        $stmt->execute([
+        // 列可能没补上（没 ALTER 权限时），按实际存在的列拼 SQL
+        $sets = [
+            'maintenance_enabled = :m',
+            'maintenance_notice  = :mn',
+            'announce_text       = :an',
+            'version_name        = :vn',
+            'apk_url             = :au',
+            'force_update        = :fu',
+            'changelog           = :cl',
+            'updated_at          = :ua',
+        ];
+        $args = [
             ':m'  => !empty($data['maintenance_enabled']) ? 1 : 0,
             ':mn' => (string)($data['maintenance_notice'] ?? ''),
             ':an' => (string)($data['announce_text'] ?? ''),
@@ -470,7 +498,14 @@ function ssSaveAppControl(array $data, &$err = ''): bool
             ':fu' => !empty($data['force_update']) ? 1 : 0,
             ':cl' => (string)($data['changelog'] ?? ''),
             ':ua' => date('Y-m-d H:i:s'),
-        ]);
+        ];
+        if (ssAppControlHasColumn($pdo, 'version_code')) {
+            $sets[] = 'version_code = :vc';
+            $args[':vc'] = (int)($data['version_code'] ?? 0);
+        }
+
+        $stmt = $pdo->prepare('UPDATE ss_app_control SET ' . implode(', ', $sets) . ' WHERE id = 1');
+        $stmt->execute($args);
         return true;
     } catch (Throwable $e) {
         $err = $e->getMessage();

@@ -2,9 +2,6 @@
 
 站点：`<你的域名>/`
 
-> ⚠️ 本目录**不包含任何真实凭据**，数据库连接与接口密钥全部通过环境变量配置。
-> 完整部署与配置步骤见仓库根目录的 **《使用说明.md》**。
-
 本目录是《忍者必须死3》家族站「SS+」的**后端部分**，只保留 APP 真正用到的接口，
 其余资料库 / 礼包码 / 公告 / 统计等页面已下线并删除。
 
@@ -35,12 +32,12 @@
 
 ## 二、部署步骤
 
-1. 先在服务器面板里配好环境变量 `SS_DB_HOST` / `SS_DB_USER` / `SS_DB_PASS` /
-   `SS_DB_NAME` / `SS_API_KEY`（**没配网站会直接报错，不会用默认密码兜底**）。
-2. 把 `网站源码/` 里的**全部文件**上传到站点根目录（即 `<你的域名>/`）。
+1. 把 `网站源码/` 里的**全部文件**上传到站点根目录（即 `<你的域名>/`）。
    注意 `api/` 目录要保持原样。
-3. 浏览器访问 `<你的域名>/install.php` → 自动建表。
+2. 浏览器访问 `<你的域名>/install.php` → 自动建表。
    该脚本**可重复访问**，只建表 / 补字段，不会清空已有数据。
+3. 访问 `<你的域名>/` → 首页，顶部是「实况」（API 调用次数），
+   下面两个按钮进管理后台。
 4. 访问 `<你的域名>/admin.php` → 就是站点首页：顶部看实况，下方两个按钮进管理：
    - `admin_config.php` → 配置 Boss 种类 / 预计星数 / 属性1 / 属性2
    - `admin_ids.php` → 管理 SS+ 数据的 ID
@@ -50,18 +47,17 @@
 
 ## 三、数据库
 
-**全部通过环境变量配置，没有默认值**（推荐在 Kangle / 宝塔面板设置）：
+默认写在 `db_config.php` 里，可用环境变量覆盖（推荐在 Kangle 面板设置）：
 
 | 环境变量 | 默认值 | 说明 |
 |---|---|---|
-| `SS_DB_HOST` | 无（必填） | 数据库地址，如 `localhost` |
+| `SS_DB_HOST` | `localhost` | 数据库地址 |
 | `SS_DB_USER` | 无（必填） | 数据库账号 |
 | `SS_DB_PASS` | 无（必填） | 数据库密码 |
 | `SS_DB_NAME` | 无（必填） | 数据库名 |
-| `SS_API_KEY` | 无（必填） | 接口密钥，**必须与 APP 内一致** |
+| `SS_API_KEY` | 无（必填） | 接口钥匙，**必须与 APP 内一致** |
 
-> ⚠️ 任一项缺失，接口会直接返回错误并提示缺哪个变量，不会用任何默认凭据兜底。
-> 密钥怎么生成、面板里怎么设，见《使用说明.md》。
+> ⚠️ 凭据目前仍有默认值写在源码里，正式上线建议全部改用环境变量，并**轮换密码**。
 
 ### 数据表 `ss_api_stat`（API 调用统计）
 
@@ -106,13 +102,15 @@
 | `maintenance_enabled` | tinyint(1) | 1 = 维护中，APP 进不去只能退出 |
 | `maintenance_notice` | varchar(1000) | 维护公告（选填） |
 | `announce_text` | varchar(2000) | APP 启动公告（选填，留空不弹） |
-| `version_name` | varchar(50) | 云端版本名，大于 APP 当前版本名（2.0）才提示更新；留空 = 不提示 |
+| `version_name` | varchar(50) | 云端版本名，固定 2.0.1，只作展示 |
+| `version_code` | int | 云端版本号（YYMMDD），大于 APP 本机版本号才提示更新；0 = 不提示 |
 | `apk_url` | varchar(500) | APK 下载链接 |
 | `force_update` | tinyint(1) | 1 = 强制更新（不更新只能退出 APP） |
 | `changelog` | varchar(2000) | 更新内容（选填，APP 更新弹窗显示） |
 | `updated_at` | varchar(32) | 最后修改时间 |
 
 由 `install.php` 自动建表；网站后台「APP 控制」里保存。
+老库缺 `version_code` 列时，`install.php` 或 `db_config.php` 会自动补上。
 
 ### 数据表 `ss_plus`
 
@@ -177,7 +175,7 @@ expiration_time / is_visible / note / created_at`。
   "maintenance": { "enabled": false, "notice": "" },
   "announce": { "text": "" },
   "update": {
-    "version_name": "", "apk_url": "",
+    "version_name": "", "version_code": 0, "apk_url": "",
     "force": false, "changelog": ""
   }
 }
@@ -185,8 +183,8 @@ expiration_time / is_visible / note / created_at`。
 
 - `maintenance`：开启后 APP 显示维护页，只能退出
 - `announce`：只在 APP 启动时弹；云端内容与 APP 本地缓存一致则不弹
-- `update`：`version_name` 大于 APP 当前版本名（当前是 **2.0**）时弹更新窗；
-  版本名按数字分段比大小（2.10 比 2.9 新）；`force` 为 true 时不更新只能退出
+- `update`：`version_code`（版本号 YYMMDD）大于 APP 本机版本号时弹更新窗；
+  `version_code` 为 0 时退回比 `version_name`；`force` 为 true 时不更新只能退出
 
 ### 5. 配置 `GET /api/ss_config.json`
 
@@ -208,7 +206,7 @@ expiration_time / is_visible / note / created_at`。
 |---|---|---|
 | **维护开关** | 开启维护 + 选填维护公告 | APP 显示维护页，只有「退出 APP」，进不去主界面 |
 | **启动公告** | 选填公告内容 | 只在 APP **启动时**弹窗；云端内容与 APP 本地缓存一致则不弹；留空则永不弹 |
-| **APK 更新** | 版本名 / APK 链接 / 强制更新开关 / 更新内容 | APP 检测到云端版本名大于本地（当前 2.0）就弹更新窗 |
+| **APK 更新** | 版本名 / 版本号 / APK 链接 / 强制更新开关 / 更新内容 | APP 检测到云端版本号大于本地就弹更新窗 |
 
 更新弹窗两种方式：
 

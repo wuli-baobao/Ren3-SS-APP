@@ -1,4 +1,4 @@
-package com.lijiaren3.ss
+package com.ren3.ss
 
 import android.app.Activity
 import android.content.ClipData
@@ -161,6 +161,17 @@ private fun SSPlusRoot(
         }
     }
 
+    /** 本机版本号（编译日 YYMMDD）；跟云端的比大小决定要不要提示更新 */
+    val myVersionCode = remember {
+        try {
+            val pi = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
+            val code = if (Build.VERSION.SDK_INT >= 28) pi.longVersionCode else pi.versionCode.toLong()
+            code.toInt()
+        } catch (e: Throwable) {
+            0
+        }
+    }
+
     fun toast(msg: String) = Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
 
     // 通知权限申请（Android 13+ 需要运行时授权）
@@ -231,12 +242,16 @@ private fun SSPlusRoot(
                     }
                 }
 
-                // 版本检查：用「版本名」比较，云端版本名比本地大就提示更新
+                // 版本检查：优先用版本号（YYMMDD）比大小；云端没填版本号时才退回比版本名
                 // 本次已点过「稍后再说」的同一版本不再重复弹
-                if (st.versionName.isNotBlank() && st.apkUrl.isNotBlank() &&
-                    st.versionName != skippedVersion &&
-                    compareVersionName(st.versionName, myVersionName) > 0
-                ) {
+                val tag = if (st.versionCode > 0) st.versionCode.toString() else st.versionName
+                val newer = if (st.versionCode > 0) {
+                    st.versionCode > myVersionCode
+                } else {
+                    st.versionName.isNotBlank() &&
+                        compareVersionName(st.versionName, myVersionName) > 0
+                }
+                if (newer && st.apkUrl.isNotBlank() && tag != skippedVersion) {
                     showUpdate = true
                 }
             }
@@ -361,6 +376,7 @@ private fun SSPlusRoot(
                 null
             }
         )
+
     }
     }
     }
@@ -381,6 +397,7 @@ private fun SSPlusRoot(
             colors = colors,
             state = appState,
             myVersion = myVersionName,
+            myVersionCode = myVersionCode,
             downloading = downloading,
             progress = downloadProgress,
             onDownload = {
@@ -410,7 +427,12 @@ private fun SSPlusRoot(
             },
             onSkip = {
                 showUpdate = false
-                skippedVersion = appState.versionName   // 本次运行不再提示这个版本
+                // 本次运行不再提示这个版本
+                skippedVersion = if (appState.versionCode > 0) {
+                    appState.versionCode.toString()
+                } else {
+                    appState.versionName
+                }
             },
             onExit = { exitApp() }
         )
@@ -479,9 +501,14 @@ private fun SSPlusRoot(
                         .onSuccess { st ->
                             appState = st
                             Prefs.setAppStateCache(ctx, st.toJson())
-                            val newer = st.versionName.isNotBlank() &&
-                                st.apkUrl.isNotBlank() &&
-                                compareVersionName(st.versionName, myVersionName) > 0
+                            val newer = st.apkUrl.isNotBlank() && (
+                                if (st.versionCode > 0) {
+                                    st.versionCode > myVersionCode
+                                } else {
+                                    st.versionName.isNotBlank() &&
+                                        compareVersionName(st.versionName, myVersionName) > 0
+                                }
+                            )
                             if (newer) {
                                 skippedVersion = ""      // 手动检查：清掉之前跳过的记录
                                 showUpdate = true

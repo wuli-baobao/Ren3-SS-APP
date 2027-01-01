@@ -1,4 +1,4 @@
-package com.lijiaren3.ss
+package com.ren3.ss
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box

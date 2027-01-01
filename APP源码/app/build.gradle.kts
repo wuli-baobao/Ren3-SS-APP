@@ -1,19 +1,29 @@
+import java.util.Calendar
+
+// 版本号规则：versionName 固定 2.0.1；versionCode = 编译当天日期(YYMMDD)
+// 例：2026-12-22 编译 -> 261222。同一自然年内逐日递增，跨年也递增(271231 -> 280101)，
+// 保证新包可以覆盖安装旧包。
+val buildDate = Calendar.getInstance()
+val buildVersionCode = (buildDate.get(Calendar.YEAR) % 100) * 10000 +
+    (buildDate.get(Calendar.MONTH) + 1) * 100 +
+    buildDate.get(Calendar.DAY_OF_MONTH)
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
 
 android {
-    namespace = "com.lijiaren3.ss"
+    namespace = "com.ren3.ss"
     compileSdk = 34
     buildToolsVersion = "33.0.1"
 
     defaultConfig {
-        applicationId = "com.lijiaren3.ss"
+        applicationId = "com.ren3.ss"
         minSdk = 24
         targetSdk = 34
-        versionCode = 27
-        versionName = "2.0"
+        versionCode = buildVersionCode
+        versionName = "2.0.1"
     }
 
     signingConfigs {

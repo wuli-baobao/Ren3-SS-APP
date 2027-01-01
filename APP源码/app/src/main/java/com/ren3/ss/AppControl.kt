@@ -1,4 +1,4 @@
-package com.lijiaren3.ss
+package com.ren3.ss
 
 import android.content.Context
 import kotlinx.coroutines.Dispatchers
@@ -19,6 +19,8 @@ data class AppState(
     val maintenanceNotice: String = "",
     val announce: String = "",
     val versionName: String = "",
+    /** 云端版本号（YYMMDD）；跟本机版本号比大小决定要不要提示更新 */
+    val versionCode: Int = 0,
     val apkUrl: String = "",
     val forceUpdate: Boolean = false,
     val changelog: String = ""
@@ -32,6 +34,7 @@ data class AppState(
         o.put("maintenanceNotice", maintenanceNotice)
         o.put("announce", announce)
         o.put("versionName", versionName)
+        o.put("versionCode", versionCode)
         o.put("apkUrl", apkUrl)
         o.put("forceUpdate", forceUpdate)
         o.put("changelog", changelog)
@@ -49,6 +52,7 @@ data class AppState(
                     maintenanceNotice = o.optString("maintenanceNotice", ""),
                     announce = o.optString("announce", ""),
                     versionName = o.optString("versionName", ""),
+                    versionCode = o.optInt("versionCode", 0),
                     apkUrl = o.optString("apkUrl", ""),
                     forceUpdate = o.optBoolean("forceUpdate", false),
                     changelog = o.optString("changelog", "")
@@ -102,6 +106,7 @@ suspend fun fetchAppState(ctx: Context): Result<AppState> = withContext(Dispatch
             maintenanceNotice = m?.optString("notice", "") ?: "",
             announce = a?.optString("text", "") ?: "",
             versionName = u?.optString("version_name", "") ?: "",
+            versionCode = u?.optInt("version_code", 0) ?: 0,
             apkUrl = u?.optString("apk_url", "") ?: "",
             forceUpdate = u?.optBoolean("force", false) ?: false,
             changelog = u?.optString("changelog", "") ?: ""

@@ -1,4 +1,4 @@
-package com.lijiaren3.ss
+package com.ren3.ss
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -98,6 +98,7 @@ fun UpdateDialog(
     colors: AppColors,
     state: AppState,
     myVersion: String,
+    myVersionCode: Int = 0,
     downloading: Boolean,
     progress: Int,
     onDownload: () -> Unit,
@@ -105,7 +106,12 @@ fun UpdateDialog(
     onSkip: () -> Unit,
     onExit: () -> Unit
 ) {
-    val versionText = "当前版本 $myVersion，最新版本 ${state.versionName}"
+    val versionText = buildString {
+        append("当前版本 $myVersion")
+        if (myVersionCode > 0) append("（$myVersionCode）")
+        append("，最新版本 ${state.versionName}")
+        if (state.versionCode > 0) append("（${state.versionCode}）")
+    }
 
     AppDialog(
         title = "发现新版本",

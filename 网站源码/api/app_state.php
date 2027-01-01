@@ -8,13 +8,14 @@
  *   "success": true,
  *   "maintenance": {"enabled": false, "notice": ""},
  *   "announce": {"text": ""},
- *   "update": {"version_name": "", "apk_url": "",
- *              "force": false, "changelog": ""}
+ *   "update": {"version_name": "", "version_code": 0,
+ *              "apk_url": "", "force": false, "changelog": ""}
  * }
  *
  * 说明：
- *   - 本接口用于 APP 的维护 / 公告 / 更新检查，**不计入 API 调用统计**
+ *   - 本接口用于 APP 的维护 / 公告 / 更新检查 / 远程配置，**不计入 API 调用统计**
  *   - 只读状态，不校验钥匙（与 api/ss_config.json 一致）
+ *   - version_code 是版本号（YYMMDD），APP 拿它跟本机版本号比大小决定要不要提示更新
  */
 
 declare(strict_types=1);
@@ -42,6 +43,7 @@ if ($ctrl === null) {
         'announce'    => ['text' => ''],
         'update'      => [
             'version_name' => '',
+            'version_code' => 0,
             'apk_url'      => '',
             'force'        => false,
             'changelog'    => '',
@@ -62,6 +64,7 @@ echo json_encode([
     ],
     'update'      => [
         'version_name' => $ctrl['version_name'],
+        'version_code' => (int)$ctrl['version_code'],
         'apk_url'      => $ctrl['apk_url'],
         'force'        => $ctrl['force_update'] === 1,
         'changelog'    => $ctrl['changelog'],

@@ -1,4 +1,4 @@
-package com.lijiaren3.ss
+package com.ren3.ss
 
 import android.content.Context
 import java.io.File
@@ -92,6 +92,7 @@ object Prefs {
     fun setAppStateCache(ctx: Context, json: String) {
         prefs(ctx).edit().putString(KEY_APP_STATE_CACHE, json).apply()
     }
+
 
     // ---------- 配置文件 ----------
 

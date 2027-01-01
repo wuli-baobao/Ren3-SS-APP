@@ -29,6 +29,7 @@ function ssSaveAppControlPart(string $part, array $post): array
             'maintenance_notice'  => '',
             'announce_text'       => '',
             'version_name'        => '',
+            'version_code'        => 0,
             'apk_url'             => '',
             'force_update'        => 0,
             'changelog'           => '',
@@ -45,6 +46,7 @@ function ssSaveAppControlPart(string $part, array $post): array
         $okMsg = '公告已保存';
     } else {
         $cur['version_name'] = trim((string)($post['version_name'] ?? ''));
+        $cur['version_code'] = (int)($post['version_code'] ?? 0);
         $cur['apk_url']      = trim((string)($post['apk_url'] ?? ''));
         $cur['force_update'] = isset($post['force_update']) ? 1 : 0;
         $cur['changelog']    = trim((string)($post['changelog'] ?? ''));
@@ -154,7 +156,7 @@ $appCtl = ssGetAppControl();
 if ($appCtl === null) {
     $appCtl = [
         'maintenance_enabled' => 0, 'maintenance_notice' => '', 'announce_text' => '',
-        'version_name' => '', 'apk_url' => '',
+        'version_name' => '', 'version_code' => 0, 'apk_url' => '',
         'force_update' => 0, 'changelog' => '', 'updated_at' => '',
     ];
 }
@@ -434,15 +436,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $message !== '') {
       </button>
       <div class="acc-body" id="acc_update">
         <div class="desc">
-          云端版本名大于 APP 当前版本名（现在是 2.0）时，APP 会弹窗提示更新。留空表示不提示更新。<br>
-          版本名按数字比大小：2.10 比 2.9 新。<br>
+          云端版本号大于 APP 当前版本号时，APP 会弹窗提示更新。留空表示不提示更新。<br>
+          版本号就是编译那天的日期（YYMMDD，比如 2026-12-22 编译 = 261222），纯数字比大小。<br>
+          版本名固定 2.0.1，只作展示，不拿它比大小。<br>
           勾了「强制更新」就必须更新，不更新只能退出 APP；没勾则可以跳过。
         </div>
         <form method="post">
           <input type="hidden" name="action" value="save_update">
           <div class="field">
-            <label>版本名（如 2.1）</label>
+            <label>版本名（固定 2.0.1）</label>
             <input type="text" name="version_name" value="<?php echo $e($appCtl['version_name']); ?>">
+          </div>
+          <div class="field">
+            <label>版本号（YYMMDD，如 261222）</label>
+            <input type="text" name="version_code" value="<?php echo (int)$appCtl['version_code']; ?>">
           </div>
           <div class="field">
             <label>APK 下载链接（https://…/xxx.apk）</label>

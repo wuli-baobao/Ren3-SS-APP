@@ -1,4 +1,4 @@
-package com.lijiaren3.ss
+package com.ren3.ss
 
 import android.app.AlarmManager
 import android.app.NotificationChannel
@@ -29,7 +29,7 @@ object Reminder {
     private const val PREFS = "ss_reminder"
     private const val KEY_SCHEDULED_IDS = "scheduled_ids"
 
-    const val ACTION_REMIND = "com.lijiaren3.ss.action.REMIND"
+    const val ACTION_REMIND = "com.ren3.ss.action.REMIND"
 
     /** 档位：剩余毫秒数 → 显示名 */
     val levels = listOf(

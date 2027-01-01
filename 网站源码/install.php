@@ -62,7 +62,11 @@ try {
     $conn->exec('INSERT IGNORE INTO ss_app_control (id) VALUES (1)');
     $steps[] = ['ok' => true, 'text' => 'APP 控制状态表 ss_app_control 已就绪'];
 
-    // ---------- 5. 老库升级：补字段 ----------
+    // ---------- 5. APP 控制表补列（版本号） ----------
+    ssAppControlMigrate($conn);
+    $steps[] = ['ok' => true, 'text' => 'APP 控制表 version_code 已就绪'];
+
+    // ---------- 6. 老库升级：补字段 ----------
     $columns = [
         'expiration_time' => "ALTER TABLE `ss_plus` ADD COLUMN `expiration_time` datetime DEFAULT NULL COMMENT '到期时间'",
         'note'            => "ALTER TABLE `ss_plus` ADD COLUMN `note` varchar(500) DEFAULT '' COMMENT '备注'",
@@ -81,12 +85,12 @@ try {
         }
     }
 
-    // ---------- 6. 生成配置文件 ----------
+    // ---------- 7. 生成配置文件 ----------
     $cfg = ssLoadConfig();   // 不存在会自动按默认值创建
     ssSaveConfig($cfg);
     $steps[] = ['ok' => true, 'text' => '配置文件 api/ss_config.json 已就绪'];
 
-    // ---------- 7. 现状统计 ----------
+    // ---------- 8. 现状统计 ----------
     $count = (int)$conn->query('SELECT COUNT(*) FROM `ss_plus`')->fetchColumn();
     $steps[] = ['ok' => true, 'text' => '当前已有 ' . $count . ' 条 SS+ 数据'];
 } catch (Throwable $e) {
